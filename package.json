@@ -1,6 +1,7 @@
 {
   "name": "skr-systems",
   "private": true,
+  "type": "module",
   "version": "1.0.0",
   "description": "SKR Systems — IT services request and tracking platform (MERN)",
   "scripts": {

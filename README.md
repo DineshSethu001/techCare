@@ -15,7 +15,7 @@ Customers request a service and track it with a request ID. Staff manage request
 3. [Run it locally](#run-it-locally)
 4. [Environment variables](#environment-variables)
 5. [Before launch: fill in the placeholders](#before-launch-fill-in-the-placeholders)
-6. [Deploy](#deploy) (MongoDB Atlas, Render, Vercel)
+6. [Deploy](#deploy) (MongoDB Atlas, Vercel)
 7. [Customer notifications](#customer-notifications)
 8. [Roles](#roles)
 9. [Security](#security)
@@ -45,13 +45,13 @@ Customers request a service and track it with a request ID. Staff manage request
 
 ```
 techcare/
+├── api/index.js             Vercel serverless entry (runs the Express app)
 ├── client/                  React app (Vite)
 │   ├── src/api/             Axios instance + endpoint functions
 │   ├── src/components/      ui/ layout/ home/ services/ request/ track/ admin/
 │   ├── src/context/         AuthContext (admin session), ToastContext
 │   ├── src/data/            site.js (business details), services.js, categories.js, faqs.js
 │   ├── src/hooks/  src/utils/  src/pages/  src/pages/admin/
-│   └── vercel.json          SPA fallback + /api rewrite to Render
 ├── server/                  Express API
 │   ├── server.js            entry: connects DB, starts HTTP server
 │   └── src/
@@ -64,7 +64,8 @@ techcare/
 │       ├── services/        notify/ (email, whatsapp/{twilio,meta}), upload/, invoice/pdf.js
 │       ├── validators/      Zod schemas
 │       └── utils/           seedAdmin.js, requestId.js, requestView.js (safe public projection), …
-└── render.yaml              Render blueprint for the API
+├── vercel.json              Vercel build, function and rewrite settings
+└── render.yaml              optional: Render blueprint for the API
 ```
 
 ## Run it locally
@@ -113,7 +114,7 @@ All server settings are checked at startup. If one is missing or invalid, the se
 | `JWT_SECRET` | yes | at least 32 characters |
 | `CLIENT_URL` | yes in prod | Exact site origin(s), comma-separated; CORS is limited to these |
 | `SERVER_PUBLIC_URL` | for WhatsApp | Public API URL; used to build webhook and status-callback URLs |
-| `TRUST_PROXY` | prod | `2` behind the Vercel rewrite and Render, `1` on Render alone, `0` locally |
+| `TRUST_PROXY` | prod | `1` on Vercel, `2` for Render behind a Vercel rewrite, `0` locally |
 | `SEED_ADMIN_*` | for seeding | First superadmin |
 | `CLOUDINARY_*` | prod | Photo storage |
 | `SMTP_*`, `MAIL_FROM` | for email | Any SMTP provider (Brevo, SES, Mailgun, Gmail app password, …) |
@@ -139,41 +140,50 @@ Testimonials come only from approved reviews in the database. Sample reviews fro
 
 ## Deploy
 
+The whole app runs on **Vercel**: the React build is served as static files and the Express API runs as one serverless function ([`api/index.js`](api/index.js)). Both share one domain, so the admin cookie (`SameSite=Strict`) works without any proxy.
+
 ```
-Browser ──► Vercel (React build)
-              │  /api/*  rewrite (same origin, so cookies work)
-              ▼
-            Render (Express API) ──► MongoDB Atlas
-                                 ──► Cloudinary, SMTP, WhatsApp provider
+Browser ──► Vercel ── static files (client/dist)
+                   └─ /api/*  ──► api/index.js (Express) ──► MongoDB Atlas
+                                                         ──► Cloudinary, SMTP, WhatsApp provider
 ```
 
-**Why the rewrite matters:** the admin session cookie is `SameSite=Strict`. If the browser called `*.onrender.com` directly from `*.vercel.app`, those are different sites, so the browser would never send the cookie. Vercel proxies `/api/*` to Render, so the browser only ever talks to one origin.
+[`vercel.json`](vercel.json) holds the build settings, so nothing needs changing in the Vercel project settings.
 
 ### 1. MongoDB Atlas
 1. Create a cluster. The free M0 tier is fine to start.
-2. **Database Access:** add a user with read/write access to the `skr-systems` database.
-3. **Network Access:** allow Render's outbound IPs (listed in the Render dashboard under your service's *Connect → Outbound*), or `0.0.0.0/0` if you accept that trade-off.
-4. Copy the connection string into `MONGODB_URI` and include the database name, for example `…mongodb.net/skr-systems?retryWrites=true&w=majority`.
+2. **Database Access:** add a user with read/write access.
+3. **Network Access:** add `0.0.0.0/0`. Vercel functions don't have fixed IP addresses, so Atlas can't allowlist them individually; access is protected by the database user's password.
+4. Copy the connection string. You can add a database name, for example `…mongodb.net/skr-systems?retryWrites=true&w=majority`. Use exactly the same string locally and on Vercel so both see the same data.
 
-### 2. Render (API)
-1. Push the repo to GitHub, then in Render choose **New → Blueprint** and select the repo. Render reads `render.yaml`, which uses `server/` as the root, runs `npm start` and checks health at `/api/health`.
-2. Fill in the secrets in the dashboard:
-   - `MONGODB_URI`
-   - `CLIENT_URL`: your Vercel URL
-   - `SERVER_PUBLIC_URL`: your Render URL
-   - `CLOUDINARY_*` and `SMTP_*`
-   - `SEED_ADMIN_*`
-3. After the first deploy, open the service's **Shell** and run `npm run seed:admin`. Then remove `SEED_ADMIN_PASSWORD` from the environment.
-4. Check that `https://<your-api>.onrender.com/api/health` returns `{"status":"ok","db":"up"}`.
+### 2. Vercel
+1. In Vercel choose **Add New → Project**, import the GitHub repo and leave **Root Directory** as the repo root. Vercel reads `vercel.json`.
+2. Under **Environment Variables**, add:
 
-> The free Render plan sleeps when idle, so the first request after a pause takes a while. Use a paid plan for a business site.
+   | Variable | Value |
+   | --- | --- |
+   | `NODE_ENV` | `production` |
+   | `MONGODB_URI` | your Atlas connection string |
+   | `JWT_SECRET` | a new random value (see [Run it locally](#run-it-locally)); don't reuse your local one |
+   | `TRUST_PROXY` | `1` |
+   | `CLIENT_URL` | your site URL, e.g. `https://your-project.vercel.app` (add a custom domain here later, comma-separated) |
+   | `SERVER_PUBLIC_URL` | the same URL (used for WhatsApp webhooks) |
+   | `CLOUDINARY_*` | needed for customers to attach photos; without it, requests with photos are refused and requests without photos still work |
+   | `SMTP_*`, `MAIL_FROM` | needed for completion emails |
 
-### 3. Vercel (client)
-1. In `client/vercel.json`, replace `YOUR-RENDER-SERVICE.onrender.com` with your Render host and commit the change.
-2. In Vercel, choose **New Project**, import the repo, and set **Root Directory** to `client`. Framework: Vite, build command `npm run build`, output `dist`.
-3. Set the environment variable `VITE_API_URL=/api` (that is also the default).
-4. Deploy, then set Render's `CLIENT_URL` to the final Vercel URL (or your custom domain) and redeploy the API.
-5. Sign in at `/admin/login`. Open **Activity log** and check that the IP column shows real client addresses. If every row shows the same proxy IP, adjust `TRUST_PROXY`.
+3. Click **Deploy**. Open `https://<your-site>/api/health`. It should return `{"status":"ok","db":"up"}`.
+4. **Create the first admin.** Vercel has no shell, so run the seed from your computer against the same database: put the same `MONGODB_URI` and your `SEED_ADMIN_*` values in `server/.env`, then run `npm run seed:admin`. Sign in at `https://<your-site>/admin/login`.
+5. Open **Activity log** and check the IP column shows real client addresses.
+
+Every push to `main` redeploys automatically; other branches get preview URLs.
+
+**Serverless notes**
+- Rate limits are kept in memory per function instance, so they're looser than on a single server. They still stop casual abuse.
+- A request runs for at most 30 seconds (`maxDuration` in `vercel.json`); notifications are sent before the response, so they're never cut off.
+- After a quiet period the first request takes a second or two while the function starts and connects to MongoDB.
+
+### Alternative: API on Render
+[`render.yaml`](render.yaml) is a Render blueprint for running the API as a regular server instead. If you use it, change the `/api/:path*` rewrite in `vercel.json` to `https://<your-api>.onrender.com/api/:path*` and set `TRUST_PROXY=2` on Render.
 
 ## Customer notifications
 

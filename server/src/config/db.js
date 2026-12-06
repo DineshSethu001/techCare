@@ -15,6 +15,10 @@ export async function connectDB() {
   console.info(`MongoDB connected: ${mongoose.connection.host}/${mongoose.connection.name}`);
 }
 
+export function isDBConnected() {
+  return mongoose.connection.readyState === 1;
+}
+
 export async function disconnectDB() {
   await mongoose.connection.close();
 }
