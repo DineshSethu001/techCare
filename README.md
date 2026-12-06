@@ -1,4 +1,4 @@
-# TechCare
+# SKR Systems
 
 A MERN web app for an IT services business: PC assembly, computer repair, networking, CCTV installation and IT support.
 Customers request a service and track it with a request ID. Staff manage requests, technicians, invoices, reviews and enquiries from an admin area.
@@ -151,9 +151,9 @@ Browser ──► Vercel (React build)
 
 ### 1. MongoDB Atlas
 1. Create a cluster. The free M0 tier is fine to start.
-2. **Database Access:** add a user with read/write access to the `techcare` database.
+2. **Database Access:** add a user with read/write access to the `skr-systems` database.
 3. **Network Access:** allow Render's outbound IPs (listed in the Render dashboard under your service's *Connect → Outbound*), or `0.0.0.0/0` if you accept that trade-off.
-4. Copy the connection string into `MONGODB_URI` and include the database name, for example `…mongodb.net/techcare?retryWrites=true&w=majority`.
+4. Copy the connection string into `MONGODB_URI` and include the database name, for example `…mongodb.net/skr-systems?retryWrites=true&w=majority`.
 
 ### 2. Render (API)
 1. Push the repo to GitHub, then in Render choose **New → Blueprint** and select the repo. Render reads `render.yaml`, which uses `server/` as the root, runs `npm start` and checks health at `/api/health`.

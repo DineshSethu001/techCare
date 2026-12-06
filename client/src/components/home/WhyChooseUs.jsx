@@ -38,7 +38,7 @@ export default function WhyChooseUs() {
         <SectionHeading
           id="why-title"
           onNavy
-          eyebrow="Why TechCare"
+          eyebrow="Why SKR Systems"
           title="Clear prices, honest updates, work that lasts"
         />
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

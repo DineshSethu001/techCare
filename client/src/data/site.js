@@ -1,6 +1,6 @@
 // Business details shown across the site. Replace the [PLACEHOLDERS] before launch.
 export const site = {
-  name: 'TechCare',
+  name: 'SKR Systems',
   tagline: 'Your Technology, Our Responsibility.',
   phone: '[PHONE NUMBER]',
   phoneHref: 'tel:[PHONE NUMBER]',

@@ -7,7 +7,7 @@ async function start() {
 
   const app = createApp();
   const server = app.listen(env.PORT, () => {
-    console.info(`TechCare API (${env.NODE_ENV}) listening on port ${env.PORT}`);
+    console.info(`SKR Systems API (${env.NODE_ENV}) listening on port ${env.PORT}`);
   });
 
   const shutdown = (signal) => {

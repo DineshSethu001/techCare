@@ -34,7 +34,7 @@ export default function About() {
       <PageHeader
         eyebrow="About us"
         title="Local IT experts who treat your technology like it’s our own"
-        description="TechCare builds, repairs and looks after computers, networks and CCTV systems for homes and businesses, on-site or remotely."
+        description="SKR Systems builds, repairs and looks after computers, networks and CCTV systems for homes and businesses, on-site or remotely."
       />
 
       <section className="container-page grid gap-10 py-16 sm:py-20 lg:grid-cols-2 lg:items-center">

@@ -1,8 +1,8 @@
-# Render blueprint for the TechCare API (https://render.com/docs/blueprint-spec)
+# Render blueprint for the SKR Systems API (https://render.com/docs/blueprint-spec)
 # Secrets marked `sync: false` are entered in the Render dashboard, never committed.
 services:
   - type: web
-    name: techcare-api
+    name: skr-systems-api
     runtime: node
     rootDir: server
     plan: starter
@@ -15,9 +15,9 @@ services:
       - key: TRUST_PROXY
         value: "2" # Vercel edge + Render load balancer
       - key: CLIENT_URL
-        sync: false # e.g. https://techcare.vercel.app
+        sync: false # e.g. https://skr-systems.vercel.app
       - key: SERVER_PUBLIC_URL
-        sync: false # e.g. https://techcare-api.onrender.com
+        sync: false # e.g. https://skr-systems-api.onrender.com
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET

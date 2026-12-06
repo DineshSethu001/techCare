@@ -46,14 +46,14 @@ const schema = z.object({
   CLOUDINARY_CLOUD_NAME: optional,
   CLOUDINARY_API_KEY: optional,
   CLOUDINARY_API_SECRET: optional,
-  CLOUDINARY_FOLDER: z.string().default('techcare/requests'),
+  CLOUDINARY_FOLDER: z.string().default('skr-systems/requests'),
 
   SMTP_HOST: optional,
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_SECURE: bool(false),
   SMTP_USER: optional,
   SMTP_PASS: optional,
-  MAIL_FROM: z.string().default('TechCare <no-reply@example.com>'),
+  MAIL_FROM: z.string().default('SKR Systems <no-reply@example.com>'),
 
   WHATSAPP_PROVIDER: z.enum(['none', 'twilio', 'meta']).default('none'),
   DEFAULT_COUNTRY_CODE: z

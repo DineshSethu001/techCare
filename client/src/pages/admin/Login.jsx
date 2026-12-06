@@ -57,7 +57,7 @@ export default function Login() {
     <div className="grid min-h-screen lg:grid-cols-2">
       <section
         className="on-navy relative hidden overflow-hidden bg-navy p-12 text-onnavy lg:flex lg:flex-col"
-        aria-label="TechCare"
+        aria-label="SKR Systems"
       >
         <div
           className="pointer-events-none absolute -bottom-40 -left-40 h-[560px] w-[560px] bg-hero-glow"
