@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-semibold tracking-tight;
+  }
+
+  /* Visible focus ring for keyboard users on every interactive element */
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-white;
+  }
+
+  .on-navy :focus-visible {
+    @apply ring-offset-navy;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .card {
+    @apply rounded-card border border-line bg-white shadow-card;
+  }
+
+  .card-hover {
+    @apply transition duration-300 ease-out-soft hover:-translate-y-1 hover:shadow-lift motion-reduce:hover:translate-y-0;
+  }
+
+  .card-navy {
+    @apply rounded-card border border-navy-line bg-navy-card text-onnavy;
+  }
+}
+
+@layer utilities {
+  .hero-links {
+    animation: dash-flow 2.4s linear infinite;
+  }
+  .hero-blink {
+    animation: blink 2.2s ease-in-out infinite;
+  }
+  @keyframes dash-flow {
+    to {
+      stroke-dashoffset: -28;
+    }
+  }
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-links,
+    .hero-blink {
+      animation: none;
+    }
+  }
+}
