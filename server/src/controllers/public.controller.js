@@ -47,9 +47,10 @@ export async function listGoogleReviews(_req, res) {
 export async function createEnquiry(req, res) {
   const { name, email, phone, message } = req.body;
   const enquiry = await Enquiry.create({ name, email, phone, message });
+  // Send the WhatsApp alert before responding: on serverless hosts (Vercel) work
+  // left running after the response can be stopped before it finishes.
+  await alertOwner(enquiry).catch((err) => console.error('enquiry alert error:', err));
   res.status(201).json({ message: 'Thanks! We will get back to you soon.' });
-  // Alert the owner on WhatsApp after responding, so the customer never waits on it.
-  alertOwner(enquiry).catch((err) => console.error('enquiry alert error:', err));
 }
 
 async function alertOwner(enquiry) {
