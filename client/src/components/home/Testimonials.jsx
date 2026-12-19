@@ -5,7 +5,6 @@ import { useAsync } from '@/hooks/useAsync';
 import { formatDate } from '@/utils/format';
 import { googleReviews as copiedGoogleReviews, site as siteInfo } from '@/data/site';
 import { SectionHeading } from '@/components/layout/PageHeader';
-import ErrorState from '@/components/ui/ErrorState';
 import Skeleton from '@/components/ui/Skeleton';
 import Badge from '@/components/ui/Badge';
 import GoogleReviewButton, { GoogleG } from '@/components/ui/GoogleReviewButton';
@@ -182,14 +181,7 @@ export default function Testimonials() {
   ].slice(0, MAX_CARDS);
 
   const loading = site.loading && google.loading;
-  const stillLoading = site.loading || google.loading;
-  // Only show an error when nothing at all could be shown.
-  const failed = !stillLoading && site.error && cards.length === 0;
 
-  const retry = () => {
-    site.reload();
-    if (google.error) google.reload();
-  };
 
   return (
     <section
@@ -244,16 +236,6 @@ export default function Testimonials() {
                 </li>
               ))}
             </ul>
-          )}
-          {failed && (
-            <div className="card">
-              <ErrorState
-                compact
-                error={site.error}
-                onRetry={retry}
-                title="Reviews could not be loaded"
-              />
-            </div>
           )}
           {!loading && cards.length > 0 && (
             <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
