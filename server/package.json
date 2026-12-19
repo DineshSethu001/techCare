@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
+    "build": "echo \"No build step for the API server\"",
     "seed:admin": "node src/utils/seedAdmin.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
