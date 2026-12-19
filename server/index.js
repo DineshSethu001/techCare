@@ -32,9 +32,10 @@ app.use(async (req, res, next) => {
     next();
   } catch (err) {
     console.error('Database connection failed:', err.message);
+    // Same shape as errorHandler ({ message, code }) so the site can show the message.
     res.status(503).json({
-      success: false,
-      error: { code: 'DB_UNAVAILABLE', message: 'Service temporarily unavailable' },
+      message: 'The service is temporarily unavailable. Please try again in a few minutes.',
+      code: 'DB_UNAVAILABLE',
     });
   }
 });
