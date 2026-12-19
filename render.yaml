@@ -48,3 +48,11 @@ services:
         sync: false
       - key: WHATSAPP_PROVIDER
         value: none
+      - key: OWNER_WHATSAPP_NUMBER
+        sync: false
+      - key: CALLMEBOT_API_KEY
+        sync: false
+      - key: GOOGLE_PLACES_API_KEY
+        sync: false
+      - key: GOOGLE_PLACE_ID
+        sync: false

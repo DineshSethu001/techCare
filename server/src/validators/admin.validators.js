@@ -78,7 +78,7 @@ export const activityQuery = pageQuery.extend({
   entity: z.string().trim().max(40).optional(),
 });
 
-const password = z
+export const password = z
   .string()
   .min(12, 'Use at least 12 characters')
   .max(128)
@@ -97,6 +97,8 @@ export const adminCreateSchema = z
     role: z.enum(ADMIN_ROLES),
   })
   .strict();
+export const adminSetPasswordSchema = z.object({ password }).strict();
+
 export const adminPatchSchema = z
   .object({
     name: z.string().trim().min(2).max(80).optional(),

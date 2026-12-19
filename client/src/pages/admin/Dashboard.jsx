@@ -1,11 +1,13 @@
-import { Ban, CheckCircle2, ClipboardList, Hourglass, Inbox, Wrench } from 'lucide-react';
+import { Ban, CheckCircle2, ClipboardList, Hourglass, Inbox, Mail, Wrench } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { adminApi } from '@/api/admin';
 import { useAuth } from '@/context/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { AdminPageHeader } from '@/components/admin/AdminLayout';
+import { WhatsAppAlertBadge, WhatsAppReplyLink } from '@/components/admin/EnquiryWhatsApp';
 import {
+  Badge,
   Button,
   Card,
   CardHeader,
@@ -16,7 +18,7 @@ import {
   StatusBadge,
   Table,
 } from '@/components/ui';
-import { formatDate } from '@/utils/format';
+import { formatDate, formatDateTime } from '@/utils/format';
 
 const CARDS = [
   { key: 'total', label: 'Total', icon: ClipboardList, tone: 'navy', status: 'all' },
@@ -129,8 +131,83 @@ export default function Dashboard() {
               )}
             />
           </Card>
+
+          {data?.enquiries && <LatestEnquiries enquiries={data.enquiries} />}
         </>
       )}
     </>
+  );
+}
+
+function LatestEnquiries({ enquiries }) {
+  const { new: newCount, latest } = enquiries;
+  return (
+    <Card className="mt-6" padded={false}>
+      <div className="px-5 pt-5 sm:px-6">
+        <CardHeader
+          title={
+            <span className="inline-flex items-center gap-2">
+              Latest enquiries
+              {newCount > 0 && <Badge tone="blue">{newCount} new</Badge>}
+            </span>
+          }
+          description="Messages sent from the Contact page."
+          action={
+            <Button to="/admin/enquiries" variant="outline" size="sm">
+              View all
+            </Button>
+          }
+        />
+      </div>
+      {latest.length === 0 ? (
+        <EmptyState
+          compact
+          icon={Mail}
+          title="No messages yet"
+          description="Messages from the Contact page will appear here."
+        />
+      ) : (
+        <ul className="divide-y divide-line border-t border-line">
+          {latest.map((e) => (
+            <li key={e._id} className="px-5 py-4 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-semibold text-ink">
+                  {e.name}
+                  {e.status === 'new' && (
+                    <Badge tone="blue" className="ml-2 align-middle">
+                      New
+                    </Badge>
+                  )}
+                </p>
+                <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                  <WhatsAppAlertBadge alert={e.whatsappAlert} />
+                  {formatDateTime(e.createdAt)}
+                </span>
+              </div>
+              <p className="mt-1 line-clamp-2 whitespace-pre-line text-sm text-ink">{e.message}</p>
+              <div className="mt-1 flex flex-wrap gap-x-4 text-sm">
+                {e.phone && (
+                  <a
+                    href={`tel:${e.phone}`}
+                    className="inline-flex min-h-touch items-center text-primary-text hover:underline"
+                  >
+                    {e.phone}
+                  </a>
+                )}
+                {e.email && (
+                  <a
+                    href={`mailto:${e.email}`}
+                    className="inline-flex min-h-touch items-center text-primary-text hover:underline"
+                  >
+                    {e.email}
+                  </a>
+                )}
+                {e.phone && <WhatsAppReplyLink phone={e.phone} />}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }

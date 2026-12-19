@@ -21,6 +21,8 @@ const Contact = lazy(() => import('@/pages/Contact'));
 // Admin is split into its own chunks so public visitors never download it.
 const AdminLayout = lazy(() => import('@/components/admin/AdminLayout'));
 const Login = lazy(() => import('@/pages/admin/Login'));
+const ForgotPassword = lazy(() => import('@/pages/admin/ForgotPassword'));
+const ResetPassword = lazy(() => import('@/pages/admin/ResetPassword'));
 const Dashboard = lazy(() => import('@/pages/admin/Dashboard'));
 const Requests = lazy(() => import('@/pages/admin/Requests'));
 const Technicians = lazy(() => import('@/pages/admin/Technicians'));
@@ -71,6 +73,8 @@ export default function App() {
 
           <Route path="admin" element={<AdminRoot />}>
             <Route path="login" element={<Login />} />
+            <Route path="forgot-password" element={<ForgotPassword />} />
+            <Route path="reset-password" element={<ResetPassword />} />
             <Route element={<Guards.RequireAuth />}>
               <Route element={<AdminLayout />}>
                 <Route index element={<Dashboard />} />

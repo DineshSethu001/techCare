@@ -29,6 +29,7 @@ router.post(
 );
 
 router.get('/reviews', asyncHandler(pub.listApprovedReviews));
+router.get('/reviews/google', asyncHandler(pub.listGoogleReviews));
 router.post(
   '/reviews',
   trackLimiter,

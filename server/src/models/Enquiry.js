@@ -8,6 +8,12 @@ const enquirySchema = new mongoose.Schema(
     phone: { type: String, trim: true, maxlength: 20 },
     message: { type: String, required: true, trim: true, maxlength: 2000 },
     status: { type: String, enum: ENQUIRY_STATUSES, default: 'new' },
+    // Outcome of the WhatsApp alert sent to the owner when the message arrived.
+    whatsappAlert: {
+      status: { type: String, enum: ['sent', 'failed', 'off'] },
+      error: { type: String, maxlength: 500 },
+      at: { type: Date },
+    },
   },
   { timestamps: true },
 );

@@ -7,6 +7,8 @@ export const authApi = {
   logout: () => api.post('/admin/auth/logout'),
   me: () => api.get('/admin/auth/me').then((r) => r.data.admin),
   changePassword: (body) => api.patch('/admin/me/password', body).then(data),
+  forgotPassword: (email) => api.post('/admin/auth/forgot-password', { email }).then(data),
+  resetPassword: (body) => api.post('/admin/auth/reset-password', body).then(data),
 };
 
 export const adminApi = {
@@ -52,4 +54,6 @@ export const adminApi = {
   users: () => api.get('/admin/users').then((r) => r.data.items),
   createUser: (body) => api.post('/admin/users', body).then((r) => r.data.admin),
   updateUser: (id, body) => api.patch(`/admin/users/${id}`, body).then((r) => r.data.admin),
+  setUserPassword: (id, password) =>
+    api.post(`/admin/users/${id}/password`, { password }).then(data),
 };

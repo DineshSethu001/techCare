@@ -1,5 +1,5 @@
 import { CANCELLED, REQUEST_STEPS, STATUS_GROUPS } from '../../config/constants.js';
-import { Invoice, Notification, ServiceRequest, Technician } from '../../models/index.js';
+import { Enquiry, Invoice, Notification, ServiceRequest, Technician } from '../../models/index.js';
 import { AppError } from '../../utils/AppError.js';
 import { logActivity } from '../../utils/activity.js';
 import { escapeRegex } from '../../utils/escapeRegex.js';
@@ -34,14 +34,24 @@ async function groupCounts(match = {}) {
 }
 
 // ---------- dashboard ----------
-export async function stats(_req, res) {
-  const [counts, recent] = await Promise.all([
+export async function stats(req, res) {
+  // Enquiries are visible to managers only, like the Enquiries page.
+  const seesEnquiries = MANAGER_ROLES.includes(req.admin.role);
+  const [counts, recent, newEnquiries, latestEnquiries] = await Promise.all([
     groupCounts(),
     ServiceRequest.find()
       .sort({ createdAt: -1 })
       .limit(6)
       .select('requestId snapshot.name category status priority createdAt')
       .lean(),
+    seesEnquiries ? Enquiry.countDocuments({ status: 'new' }) : null,
+    seesEnquiries
+      ? Enquiry.find()
+          .sort({ createdAt: -1 })
+          .limit(5)
+          .select('name email phone message status whatsappAlert createdAt')
+          .lean()
+      : null,
   ]);
   res.json({
     stats: {
@@ -53,6 +63,7 @@ export async function stats(_req, res) {
       cancelled: counts.cancelled,
     },
     recent,
+    ...(seesEnquiries && { enquiries: { new: newEnquiries, latest: latestEnquiries } }),
   });
 }
 

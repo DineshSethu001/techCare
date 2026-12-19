@@ -1,4 +1,4 @@
-import { Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { Clock, IndianRupee, Mail, MapPin, Phone } from 'lucide-react';
 import { site } from '@/data/site';
 import Button from '@/components/ui/Button';
 
@@ -8,6 +8,7 @@ export default function ContactCard({ className = '' }) {
     { icon: Mail, label: 'Email', value: site.email, href: `mailto:${site.email}` },
     { icon: MapPin, label: 'Address', value: site.address },
     { icon: Clock, label: 'Hours', value: site.hours },
+    { icon: IndianRupee, label: 'Inspection charge', value: site.inspectionCharge },
   ];
   return (
     <aside

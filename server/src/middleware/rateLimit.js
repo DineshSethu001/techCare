@@ -22,6 +22,15 @@ export const loginLimiter = rateLimit({
   handler: handler('Too many sign-in attempts. Please wait 15 minutes and try again.'),
 });
 
+/** Strict: "forgot password" and reset-link submissions. */
+export const passwordResetLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: handler('Too many password reset attempts. Please wait 15 minutes and try again.'),
+});
+
 /** Strict: public request tracking (stops ID/contact enumeration). */
 export const trackLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

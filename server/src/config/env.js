@@ -71,6 +71,16 @@ const schema = z.object({
   META_WA_APP_SECRET: optional,
   META_WA_TEMPLATE_NAME: optional,
   META_WA_TEMPLATE_LANG: z.string().default('en'),
+
+  // WhatsApp alerts to the owner for new Contact messages (https://www.callmebot.com/blog/free-api-whatsapp-messages/).
+  // Number with country code, digits only (e.g. 919876543210). Both empty = alerts off.
+  OWNER_WHATSAPP_NUMBER: optional,
+  CALLMEBOT_API_KEY: optional,
+
+  // Google reviews (Places API (New)). Without a key the Google reviews block stays hidden.
+  GOOGLE_PLACES_API_KEY: optional,
+  // Optional: the business's place ID (starts with "ChIJ"). Looked up by name when left empty.
+  GOOGLE_PLACE_ID: optional,
 });
 
 const parsed = schema.safeParse(process.env);

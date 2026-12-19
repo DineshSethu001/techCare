@@ -22,6 +22,9 @@ const adminSchema = new mongoose.Schema(
     lastLoginAt: { type: Date },
     // Bumped on password change / forced sign-out; tokens carrying an older value are rejected.
     tokenVersion: { type: Number, default: 0, select: false },
+    // "Forgot password": SHA-256 of the emailed token (never the token itself) and its expiry.
+    passwordResetHash: { type: String, select: false, index: { sparse: true } },
+    passwordResetExpires: { type: Date, select: false },
   },
   {
     timestamps: true,
@@ -29,6 +32,8 @@ const adminSchema = new mongoose.Schema(
       transform: (_doc, ret) => {
         delete ret.passwordHash;
         delete ret.tokenVersion;
+        delete ret.passwordResetHash;
+        delete ret.passwordResetExpires;
         delete ret.__v;
         return ret;
       },

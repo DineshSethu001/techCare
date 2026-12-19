@@ -5,6 +5,7 @@ import { useToast } from '@/context/ToastContext';
 import { useAsync } from '@/hooks/useAsync';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { AdminPageHeader } from '@/components/admin/AdminLayout';
+import { WhatsAppAlertBadge, WhatsAppReplyLink } from '@/components/admin/EnquiryWhatsApp';
 import {
   Badge,
   Button,
@@ -105,7 +106,10 @@ export default function Enquiries() {
                         {LABEL[e.status]}
                       </Badge>
                     </p>
-                    <p className="text-xs text-muted">{formatDateTime(e.createdAt)}</p>
+                    <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                      {formatDateTime(e.createdAt)}
+                      <WhatsAppAlertBadge alert={e.whatsappAlert} />
+                    </p>
                   </div>
                   <div className="flex items-end gap-2">
                     <Select
@@ -143,6 +147,7 @@ export default function Enquiries() {
                       <Phone size={14} aria-hidden="true" /> {e.phone}
                     </a>
                   )}
+                  {e.phone && <WhatsAppReplyLink phone={e.phone} />}
                 </div>
               </li>
             ))}

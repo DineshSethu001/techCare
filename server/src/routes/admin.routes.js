@@ -19,6 +19,7 @@ import {
   activityQuery,
   adminCreateSchema,
   adminPatchSchema,
+  adminSetPasswordSchema,
   changePasswordSchema,
   enquiryListQuery,
   enquiryPatchSchema,
@@ -136,6 +137,13 @@ router.patch(
   id,
   validate({ body: adminPatchSchema }),
   h(users.updateAdmin),
+);
+router.post(
+  '/users/:id/password',
+  superadmin,
+  id,
+  validate({ body: adminSetPasswordSchema }),
+  h(users.setAdminPassword),
 );
 
 export default router;

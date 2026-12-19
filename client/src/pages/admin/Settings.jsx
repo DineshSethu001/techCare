@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Plus, UserCog } from 'lucide-react';
+import { KeyRound, Plus, UserCog } from 'lucide-react';
 import { adminApi, authApi } from '@/api/admin';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -195,11 +195,93 @@ function AddUserModal({ open, onClose, onCreated }) {
   );
 }
 
+const setPwSchema = z
+  .object({ password, confirm: z.string() })
+  .refine((v) => v.password === v.confirm, {
+    path: ['confirm'],
+    message: 'Passwords do not match',
+  });
+
+/** Superadmin sets a new password for a staff member who forgot theirs. */
+function SetPasswordModal({ user, onClose }) {
+  const toast = useToast();
+  const [error, setError] = useState('');
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError: setFieldError,
+    formState: { errors, isSubmitting },
+  } = useForm({ resolver: zodResolver(setPwSchema), defaultValues: { password: '', confirm: '' } });
+
+  const close = () => {
+    reset();
+    setError('');
+    onClose();
+  };
+  const onSubmit = async ({ password: pw }) => {
+    setError('');
+    try {
+      const res = await adminApi.setUserPassword(user._id, pw);
+      toast.success('Password set', res.message);
+      close();
+    } catch (err) {
+      if (!applyServerErrors(err, setFieldError)) setError(getErrorMessage(err));
+    }
+  };
+
+  return (
+    <Modal
+      open={Boolean(user)}
+      onClose={close}
+      title={user ? `Set a new password for ${user.name}` : 'Set password'}
+      size="sm"
+      footer={
+        <>
+          <Button variant="ghost" onClick={close} disabled={isSubmitting}>
+            Cancel
+          </Button>
+          <Button type="submit" form="set-pw-form" loading={isSubmitting}>
+            Set password
+          </Button>
+        </>
+      }
+    >
+      <form id="set-pw-form" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+        <p className="text-sm text-muted">
+          They will be signed out everywhere and must sign in with the new password. Share it with
+          them securely.
+        </p>
+        <Input
+          label="New password"
+          type="text"
+          required
+          autoComplete="new-password"
+          hint="At least 12 characters, with a letter and a number."
+          error={errors.password?.message}
+          {...register('password')}
+          data-autofocus
+        />
+        <Input
+          label="Confirm new password"
+          type="text"
+          required
+          autoComplete="new-password"
+          error={errors.confirm?.message}
+          {...register('confirm')}
+        />
+        {error && <Alert>{error}</Alert>}
+      </form>
+    </Modal>
+  );
+}
+
 function StaffAccounts() {
   const { admin } = useAuth();
   const toast = useToast();
   const { data, error, loading, reload } = useAsync(() => adminApi.users(), []);
   const [adding, setAdding] = useState(false);
+  const [settingPw, setSettingPw] = useState(null);
 
   const update = async (u, body, msg) => {
     try {
@@ -256,6 +338,11 @@ function StaffAccounts() {
                   onChange={(e) => update(u, { role: e.target.value }, 'Role updated')}
                   className="min-w-0 flex-1"
                 />
+                {u._id !== admin._id && (
+                  <Button size="sm" variant="outline" onClick={() => setSettingPw(u)}>
+                    <KeyRound size={14} aria-hidden="true" /> Set password
+                  </Button>
+                )}
                 {u._id !== admin._id && (
                   <Button
                     size="sm"
@@ -321,24 +408,30 @@ function StaffAccounts() {
               header: <span className="sr-only">Actions</span>,
               render: (u) =>
                 u._id !== admin._id && (
-                  <Button
-                    size="sm"
-                    variant={u.isActive ? 'danger-outline' : 'outline'}
-                    onClick={() =>
-                      update(
-                        u,
-                        { isActive: !u.isActive },
-                        u.isActive ? 'Account deactivated' : 'Account reactivated',
-                      )
-                    }
-                  >
-                    {u.isActive ? 'Deactivate' : 'Reactivate'}
-                  </Button>
+                  <span className="flex justify-end gap-2">
+                    <Button size="sm" variant="outline" onClick={() => setSettingPw(u)}>
+                      <KeyRound size={14} aria-hidden="true" /> Set password
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={u.isActive ? 'danger-outline' : 'outline'}
+                      onClick={() =>
+                        update(
+                          u,
+                          { isActive: !u.isActive },
+                          u.isActive ? 'Account deactivated' : 'Account reactivated',
+                        )
+                      }
+                    >
+                      {u.isActive ? 'Deactivate' : 'Reactivate'}
+                    </Button>
+                  </span>
                 ),
             },
           ]}
         />
       )}
+      <SetPasswordModal user={settingPw} onClose={() => setSettingPw(null)} />
       <AddUserModal
         open={adding}
         onClose={() => setAdding(false)}

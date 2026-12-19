@@ -1,5 +1,11 @@
 import { env } from '../config/env.js';
 import { Enquiry, Review } from '../models/index.js';
+import { getGoogleReviews, googleReviewsEnabled } from '../services/googleReviews.js';
+import {
+  enquiryAlertText,
+  ownerWhatsAppEnabled,
+  sendOwnerWhatsApp,
+} from '../services/notify/ownerWhatsApp.js';
 
 /** "Priya Sharma" → "Priya S." — testimonials never show full surnames. */
 const displayName = (name = '') => {
@@ -31,8 +37,33 @@ export async function listApprovedReviews(_req, res) {
   });
 }
 
+export async function listGoogleReviews(_req, res) {
+  if (!googleReviewsEnabled()) return res.json({ enabled: false });
+  const data = await getGoogleReviews();
+  res.set('Cache-Control', 'public, max-age=900');
+  res.json({ enabled: true, ...data });
+}
+
 export async function createEnquiry(req, res) {
   const { name, email, phone, message } = req.body;
-  await Enquiry.create({ name, email, phone, message });
+  const enquiry = await Enquiry.create({ name, email, phone, message });
   res.status(201).json({ message: 'Thanks! We will get back to you soon.' });
+  // Alert the owner on WhatsApp after responding, so the customer never waits on it.
+  alertOwner(enquiry).catch((err) => console.error('enquiry alert error:', err));
+}
+
+async function alertOwner(enquiry) {
+  let alert;
+  if (!ownerWhatsAppEnabled()) {
+    alert = { status: 'off', at: new Date() };
+  } else {
+    try {
+      await sendOwnerWhatsApp(enquiryAlertText(enquiry));
+      alert = { status: 'sent', at: new Date() };
+    } catch (err) {
+      console.error(`Enquiry ${enquiry._id} WhatsApp alert failed:`, err.message);
+      alert = { status: 'failed', error: String(err.message).slice(0, 500), at: new Date() };
+    }
+  }
+  await Enquiry.updateOne({ _id: enquiry._id }, { whatsappAlert: alert });
 }

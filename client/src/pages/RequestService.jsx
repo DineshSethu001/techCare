@@ -336,6 +336,8 @@ export default function RequestService() {
               <input id="req-website" tabIndex={-1} autoComplete="off" {...register('website')} />
             </div>
 
+            <Alert tone="blue">Inspection charge: {site.inspectionCharge}.</Alert>
+
             {serverError && <Alert>{serverError}</Alert>}
 
             <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">

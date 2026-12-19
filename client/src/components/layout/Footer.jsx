@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { Clock, IndianRupee, Mail, MapPin, Phone } from 'lucide-react';
 import { categories } from '@/data/categories';
 import { site } from '@/data/site';
 import Logo from './Logo';
@@ -86,6 +86,10 @@ export default function Footer() {
               <Clock size={18} className="shrink-0 text-[#6EA0FF]" aria-hidden="true" />
               <span>{site.hours}</span>
             </li>
+            <li className="flex min-h-touch items-center gap-3">
+              <IndianRupee size={18} className="shrink-0 text-[#6EA0FF]" aria-hidden="true" />
+              <span>Inspection charge: {site.inspectionCharge}</span>
+            </li>
           </ul>
         </div>
       </div>
@@ -95,7 +99,7 @@ export default function Footer() {
             © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>
           <Link to="/admin/login" className="inline-flex min-h-touch items-center hover:text-white">
-            Staff sign in
+            Admin login
           </Link>
         </div>
       </div>

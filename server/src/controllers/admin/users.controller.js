@@ -70,3 +70,26 @@ export async function updateAdmin(req, res) {
   });
   res.json({ admin });
 }
+
+/** Superadmin sets a new password for a staff member (e.g. they forgot it). */
+export async function setAdminPassword(req, res) {
+  if (String(req.admin._id) === req.params.id) {
+    throw AppError.badRequest('Use "Change password" to change your own password');
+  }
+  const admin = await Admin.findById(req.params.id).select(
+    '+tokenVersion +passwordResetHash +passwordResetExpires',
+  );
+  if (!admin) throw AppError.notFound('Admin not found');
+  admin.passwordHash = await Admin.hashPassword(req.body.password);
+  admin.passwordResetHash = undefined;
+  admin.passwordResetExpires = undefined;
+  admin.tokenVersion = (admin.tokenVersion ?? 0) + 1; // sign them out everywhere
+  await admin.save();
+  await logActivity(req, {
+    action: 'admin.password_set',
+    entity: 'Admin',
+    entityId: admin._id,
+    meta: { email: admin.email },
+  });
+  res.json({ message: `New password set for ${admin.name}. They have been signed out.` });
+}

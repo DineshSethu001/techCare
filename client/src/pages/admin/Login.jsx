@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -23,7 +23,7 @@ const safeNext = (n) =>
     : '/admin';
 
 export default function Login() {
-  useDocumentTitle('Staff sign in');
+  useDocumentTitle('Admin login');
   const { status, login } = useAuth();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -74,7 +74,7 @@ export default function Login() {
           </p>
         </div>
         <p className="relative mt-12 text-sm text-onnavy-muted">
-          Staff access only. Activity is logged.
+          Admin access only. Activity is logged.
         </p>
       </section>
 
@@ -83,8 +83,8 @@ export default function Login() {
           <div className="on-navy mb-8 inline-flex rounded-2xl bg-navy px-3 py-1 lg:hidden">
             <Logo />
           </div>
-          <h1 className="text-3xl font-bold">Sign in</h1>
-          <p className="mt-2 text-muted">Use your staff email and password.</p>
+          <h1 className="text-3xl font-bold">Admin login</h1>
+          <p className="mt-2 text-muted">Use your admin email and password.</p>
 
           {params.get('expired') && !error && (
             <Alert tone="amber" className="mt-6">
@@ -126,22 +126,27 @@ export default function Login() {
                 )}
               </button>
             </div>
-            <label className="flex min-h-touch cursor-pointer items-center gap-3 text-sm text-ink">
-              <input
-                type="checkbox"
-                className="h-5 w-5 rounded border-line accent-primary"
-                {...register('remember')}
-              />
-              Keep me signed in
-              <span className="text-muted-soft">(1 day)</span>
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+              <label className="flex min-h-touch cursor-pointer items-center gap-3 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 rounded border-line accent-primary"
+                  {...register('remember')}
+                />
+                Keep me signed in
+                <span className="text-muted-soft">(1 day)</span>
+              </label>
+              <Link
+                to="/admin/forgot-password"
+                className="inline-flex min-h-touch items-center text-sm font-medium text-primary-text hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
               Sign in
             </Button>
           </form>
-          <p className="mt-8 text-center text-sm text-muted">
-            Forgot your password? Ask a superadmin to reset it.
-          </p>
         </div>
       </main>
     </div>
